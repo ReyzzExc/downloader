@@ -1,0 +1,615 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>VideoFetch - Free Downloader</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+ --bg:#080d18;
+ --panel:#111d30;
+ --line:#263954;
+ --cyan:#39d5e8;
+ --blue:#8298ff;
+ --text:#eff6ff;
+ --muted:#91a2bb;
+}
+
+body{
+ background:radial-gradient(ellipse at top,#183858,transparent 48%),var(--bg);
+ color:var(--text);
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+
+.container{
+ width:min(100% - 30px,1000px);
+ margin:auto;
+}
+
+header{
+ height:75px;
+ display:flex;
+ align-items:center;
+ border-bottom:1px solid #ffffff15;
+}
+
+.logo{
+ font-size:23px;
+ font-weight:900;
+ letter-spacing:1px;
+}
+
+.logo span{color:var(--cyan)}
+
+.hero{
+ text-align:center;
+ padding:75px 0 45px;
+}
+
+.badge{
+ display:inline-block;
+ color:var(--cyan);
+ background:#39d5e812;
+ border:1px solid #39d5e855;
+ padding:9px 15px;
+ border-radius:30px;
+ font-size:11px;
+ font-weight:bold;
+ letter-spacing:1px;
+}
+
+h1{
+ font-size:clamp(37px,7vw,60px);
+ line-height:1.1;
+ margin:23px 0 15px;
+}
+
+.gradient{
+ background:linear-gradient(90deg,#fff,var(--cyan),var(--blue));
+ background-clip:text;
+ color:transparent;
+}
+
+.description{
+ max-width:600px;
+ margin:auto;
+ color:var(--muted);
+ font-size:14px;
+ line-height:1.8;
+}
+
+.download-box{
+ display:flex;
+ gap:9px;
+ max-width:780px;
+ margin:35px auto 0;
+ padding:10px;
+ background:var(--panel);
+ border:1px solid #344866;
+ border-radius:16px;
+}
+
+input{
+ flex:1;
+ min-width:0;
+ background:transparent;
+ border:0;
+ outline:0;
+ color:white;
+ padding:13px;
+ font-size:14px;
+}
+
+button{
+ border:0;
+ border-radius:10px;
+ padding:14px 18px;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+button:disabled{opacity:.6;cursor:wait}
+
+.paste{
+ background:#263954;
+ color:white;
+}
+
+.download{
+ background:linear-gradient(110deg,var(--cyan),var(--blue));
+ color:#07111d;
+}
+
+#result{
+ display:none;
+ max-width:780px;
+ margin:15px auto;
+ padding:18px;
+ border:1px solid var(--line);
+ background:var(--panel);
+ border-radius:13px;
+ text-align:left;
+ overflow-wrap:anywhere;
+}
+
+#result.show{display:block}
+
+#result p{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.7;
+ margin-top:8px;
+}
+
+.result-link{
+ display:inline-block;
+ margin:13px 12px 0 0;
+ color:var(--cyan);
+ font-weight:bold;
+}
+
+.note{
+ color:var(--muted);
+ font-size:12px;
+ margin-top:15px;
+}
+
+section{margin:55px 0}
+
+h2{
+ font-size:23px;
+ margin-bottom:12px;
+}
+
+.subtitle{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.7;
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:13px;
+ margin-top:20px;
+}
+
+.card{
+ background:linear-gradient(145deg,#14243a,#101a2b);
+ border:1px solid var(--line);
+ border-radius:13px;
+ padding:20px;
+}
+
+.card b{
+ display:block;
+ margin-bottom:8px;
+}
+
+.card small{
+ color:var(--muted);
+ line-height:1.6;
+}
+
+footer{
+ border-top:1px solid #ffffff15;
+ padding:30px 0;
+ color:var(--muted);
+ text-align:center;
+ font-size:12px;
+}
+
+@media(max-width:600px){
+ .hero{padding:50px 0 30px}
+ .download-box{flex-wrap:wrap}
+ input{flex-basis:100%}
+ .paste,.download{flex:1}
+ .grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="container">
+  <div class="logo">↓ VIDEO<span>FETCH</span></div>
+ </div>
+</header>
+
+<main class="container">
+
+<section class="hero">
+
+ <div class="badge">100% FREE · HTML ONLY</div>
+
+ <h1>
+  Download Video<br>
+  <span class="gradient">Lebih Praktis.</span>
+ </h1>
+
+ <p class="description">
+  Masukkan URL video untuk mendeteksi sumber MP4
+  yang tersedia secara publik. Tanpa VIP,
+  membership, maupun pembayaran.
+ </p>
+
+ <form class="download-box" id="downloadForm">
+
+  <input
+   id="videoUrl"
+   type="url"
+   placeholder="Tempel URL video di sini..."
+   required
+  >
+
+  <button type="button" class="paste" id="pasteBtn">
+   PASTE
+  </button>
+
+  <button type="submit" class="download" id="downloadBtn">
+   ↓ DOWNLOAD
+  </button>
+
+ </form>
+
+ <div id="result" aria-live="polite"></div>
+
+ <p class="note">
+  Mendukung URL MP4 langsung dan pemeriksaan halaman
+  detik.watch jika akses browser diizinkan.
+ </p>
+
+</section>
+
+<section>
+
+ <h2>Platform Downloader</h2>
+
+ <p class="subtitle">
+  Antarmuka untuk berbagai sumber video.
+  Ketersediaan unduhan bergantung pada sumber.
+ </p>
+
+ <div class="grid">
+
+  <div class="card">
+   <b>YouTube</b>
+   <small>Video platform</small>
+  </div>
+
+  <div class="card">
+   <b>TikTok</b>
+   <small>Social media</small>
+  </div>
+
+  <div class="card">
+   <b>Instagram</b>
+   <small>Social media</small>
+  </div>
+
+  <div class="card">
+   <b>Facebook</b>
+   <small>Social media</small>
+  </div>
+
+  <div class="card">
+   <b>Twitter / X</b>
+   <small>Social media</small>
+  </div>
+
+  <div class="card">
+   <b>Detik.watch</b>
+   <small>MP4 detection</small>
+  </div>
+
+  <div class="card">
+   <b>Vimeo</b>
+   <small>Video platform</small>
+  </div>
+
+  <div class="card">
+   <b>Dailymotion</b>
+   <small>Video platform</small>
+  </div>
+
+  <div class="card">
+   <b>Direct MP4</b>
+   <small>Video file</small>
+  </div>
+
+ </div>
+
+</section>
+
+<section>
+
+ <h2>Kenapa VideoFetch?</h2>
+
+ <div class="grid">
+
+  <div class="card">
+   <b>100% Gratis</b>
+   <small>Tidak ada sistem VIP atau premium.</small>
+  </div>
+
+  <div class="card">
+   <b>HTML Only</b>
+   <small>Tidak memerlukan backend atau Node.js.</small>
+  </div>
+
+  <div class="card">
+   <b>Responsive</b>
+   <small>Mendukung perangkat HP dan komputer.</small>
+  </div>
+
+ </div>
+
+</section>
+
+<section>
+
+ <h2>Informasi</h2>
+
+ <p class="subtitle">
+  Website berjalan langsung melalui browser.
+  Browser dapat mengunduh URL MP4 publik secara langsung.
+  Untuk halaman detik.watch, pemeriksaan otomatis hanya
+  berhasil jika situs mengizinkan CORS dan menampilkan
+  URL MP4 dalam HTML. Tidak ada mekanisme untuk melewati
+  DRM, login, atau proteksi akses.
+ </p>
+
+</section>
+
+</main>
+
+<footer>
+ © 2026 VIDEOFETCH · FREE VIDEO DOWNLOADER
+</footer>
+
+<script>
+
+const input = document.getElementById("videoUrl");
+const result = document.getElementById("result");
+const downloadBtn = document.getElementById("downloadBtn");
+
+function showResult(title,description,links=[]){
+
+ result.replaceChildren();
+
+ const heading = document.createElement("b");
+ heading.textContent = title;
+
+ const paragraph = document.createElement("p");
+ paragraph.textContent = description;
+
+ result.append(heading,paragraph);
+
+ links.forEach(item=>{
+
+  const link = document.createElement("a");
+
+  link.className = "result-link";
+  link.href = item.url;
+  link.textContent = item.name;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+
+  result.append(link);
+
+ });
+
+ result.classList.add("show");
+
+}
+
+document.getElementById("pasteBtn").onclick = async()=>{
+
+ try{
+
+  input.value = await navigator.clipboard.readText();
+
+ }catch(error){
+
+  showResult(
+   "Clipboard tidak tersedia",
+   "Silakan tempel URL secara manual."
+  );
+
+ }
+
+};
+
+function findMP4(html,pageURL){
+
+ const patterns = [
+  /<source\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi,
+  /<video\b[^>]*\bsrc\s*=\s*["']([^"']+)["']/gi,
+  /["'](?:file|src|url|video_url)["']\s*:\s*["']([^"'\\]+)["']/gi
+ ];
+
+ const found = [];
+
+ for(const pattern of patterns){
+
+  let match;
+
+  while((match=pattern.exec(html))!==null){
+
+   try{
+
+    const media = new URL(
+     match[1].replace(/&amp;/g,"&"),
+     pageURL
+    );
+
+    if(
+     ["http:","https:"].includes(media.protocol) &&
+     /\.mp4(?:$|[?#])/i.test(media.href) &&
+     !found.includes(media.href)
+    ){
+
+     found.push(media.href);
+
+    }
+
+   }catch(error){}
+
+  }
+
+ }
+
+ return found;
+
+}
+
+document.getElementById("downloadForm").onsubmit =
+async function(event){
+
+ event.preventDefault();
+
+ let page;
+
+ try{
+
+  page = new URL(input.value.trim());
+
+ }catch(error){
+
+  showResult(
+   "URL tidak valid",
+   "Masukkan URL lengkap yang benar."
+  );
+
+  return;
+
+ }
+
+ if(!["http:","https:"].includes(page.protocol)){
+
+  showResult(
+   "URL tidak didukung",
+   "Gunakan HTTP atau HTTPS."
+  );
+
+  return;
+
+ }
+
+ downloadBtn.disabled = true;
+ downloadBtn.textContent = "MEMERIKSA...";
+
+ try{
+
+  // Direct MP4
+  if(
+   /\.(mp4|m4v|webm|ogg|ogv|mov)(?:$|[?#])/i.test(page.href)
+  ){
+
+   showResult(
+    "File video ditemukan",
+    "URL video langsung tersedia. Gunakan tombol berikut.",
+    [{url:page.href,name:"↓ BUKA / SIMPAN VIDEO"}]
+   );
+
+   return;
+
+  }
+
+  // detik.watch
+  const isDetik =
+   page.hostname === "detik.watch" ||
+   page.hostname.endsWith(".detik.watch");
+
+  if(isDetik){
+
+   showResult(
+    "Memeriksa detik.watch",
+    "Mencoba membaca sumber video melalui browser..."
+   );
+
+   const response = await fetch(page.href,{
+    mode:"cors",
+    credentials:"omit"
+   });
+
+   if(!response.ok){
+
+    throw new Error("HTTP "+response.status);
+
+   }
+
+   const html = await response.text();
+
+   const videos = findMP4(html,page.href);
+
+   if(videos.length===0){
+
+    throw new Error(
+     "Tidak ditemukan URL MP4 publik dalam HTML halaman."
+    );
+
+   }
+
+   showResult(
+    "MP4 ditemukan",
+    "Pilih file video yang tersedia:",
+    videos.map((url,index)=>({
+     url:url,
+     name:"↓ MP4 "+(index+1)
+    }))
+   );
+
+   return;
+
+  }
+
+  showResult(
+   "URL halaman diterima",
+   "URL ini bukan file video langsung. Ekstraksi halaman eksternal hanya tersedia jika browser diizinkan membaca sumbernya.",
+   [{url:page.href,name:"↗ BUKA HALAMAN"}]
+  );
+
+ }catch(error){
+
+  const isDetik =
+   page.hostname === "detik.watch" ||
+   page.hostname.endsWith(".detik.watch");
+
+  if(isDetik){
+
+   showResult(
+    "Akses dibatasi browser",
+    "detik.watch mungkin memblokir CORS atau memuat video melalui JavaScript. HTML Only tidak dapat melewati pembatasan ini. Kamu masih bisa membuka halaman sumber secara langsung.",
+    [{url:page.href,name:"↗ BUKA DETIK.WATCH"}]
+   );
+
+  }else{
+
+   showResult(
+    "Gagal memeriksa URL",
+    error.message
+   );
+
+  }
+
+ }finally{
+
+  downloadBtn.disabled = false;
+  downloadBtn.textContent = "↓ DOWNLOAD";
+
+ }
+
+};
+
+</script>
+
+</body>
+</html>
